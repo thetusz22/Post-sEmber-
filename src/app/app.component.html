@@ -1,0 +1,210 @@
+<!-- Main Layout Shell -->
+<div class="flex flex-col h-screen w-screen bg-zinc-950 text-zinc-100 overflow-hidden font-sans">
+  
+  <!-- TOP BAR -->
+  <header class="flex items-center justify-between border-b border-zinc-850 bg-zinc-900/40 px-6 py-3 shrink-0 select-none">
+    
+    <!-- Logo & Title -->
+    <div class="flex items-center gap-3">
+      <div class="h-8 w-8 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/10">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 text-white animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-sm font-black tracking-wide bg-gradient-to-r from-zinc-100 via-zinc-200 to-indigo-400 bg-clip-text text-transparent">POSTÁSEMBER</span>
+        <span class="text-[10px] text-indigo-400/90 font-bold tracking-wider -mt-0.5 uppercase">API Runner &amp; Workflows</span>
+      </div>
+    </div>
+
+    <!-- Center Navigation Tabs (Runner vs Workflows) -->
+    <nav class="flex bg-zinc-950 p-1 border border-zinc-850 rounded-lg">
+      <button 
+        (click)="activeView.set('runner')"
+        [class.bg-zinc-850]="activeView() === 'runner'"
+        [class.text-white]="activeView() === 'runner'"
+        [class.text-zinc-400]="activeView() !== 'runner'"
+        class="flex items-center gap-1.5 px-4 py-1.5 rounded-md text-xs font-semibold hover:text-zinc-200 transition-all">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        Request Runner
+      </button>
+      <button 
+        (click)="activeView.set('workflows')"
+        [class.bg-zinc-850]="activeView() === 'workflows'"
+        [class.text-white]="activeView() === 'workflows'"
+        [class.text-zinc-400]="activeView() !== 'workflows'"
+        class="flex items-center gap-1.5 px-4 py-1.5 rounded-md text-xs font-semibold hover:text-zinc-200 transition-all">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+        Workflows
+        @if (workflowService.runStatus()?.status === 'running') {
+          <span class="h-2 w-2 rounded-full bg-amber-400 animate-ping inline-block"></span>
+        }
+      </button>
+    </nav>
+
+    <!-- Right Controls: Environment Selection & Modal Toggle -->
+    <div class="flex items-center gap-2">
+      <!-- Selector -->
+      <div class="flex items-center gap-1.5 bg-zinc-950 border border-zinc-850 rounded-lg px-2.5 py-1.5">
+        <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Környezet:</span>
+        <select 
+          [ngModel]="envService.activeEnvId()"
+          (ngModelChange)="envService.setActiveEnvironment($event)"
+          class="bg-transparent text-xs text-zinc-200 font-semibold focus:outline-none cursor-pointer">
+          <option [value]="null">Nincs aktív</option>
+          @for (env of envService.environments(); track env.id) {
+            <option [value]="env.id">{{ env.name }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Manage Envs Button -->
+      <button 
+        (click)="showEnvManager.set(true)"
+        class="p-2 rounded-lg bg-zinc-900 border border-zinc-850 hover:border-zinc-700 hover:bg-zinc-800 text-zinc-400 hover:text-white transition-all"
+        title="Környezetek Kezelése">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- BODY CONTENT AREA (SIDEBAR + MAIN WORKSPACE) -->
+  <div class="flex flex-1 overflow-hidden">
+    
+    <!-- LEFT SIDEBAR: HISTORY & COLLECTIONS -->
+    <aside class="w-72 bg-zinc-900/60 border-r border-zinc-850/80 flex flex-col shrink-0 overflow-hidden">
+      
+      <!-- Collections Section -->
+      <div class="flex-1 flex flex-col border-b border-zinc-850/60 min-h-0">
+        <div class="flex items-center justify-between px-4 py-3 bg-zinc-950/20 shrink-0 select-none">
+          <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Gyűjtemények (Collections)</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
+          @for (col of historyService.collections(); track col.id) {
+            <div class="flex flex-col">
+              <!-- Collection Folder Header -->
+              <div 
+                (click)="toggleCollection(col.id)"
+                class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-zinc-850/50 cursor-pointer text-xs font-bold text-zinc-300 select-none transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-400 shrink-0 transition-transform duration-200" [class.rotate-90]="expandedCollections().has(col.id)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+                <span class="truncate">{{ col.name }}</span>
+              </div>
+
+              <!-- Collection Requests -->
+              @if (expandedCollections().has(col.id)) {
+                <div class="flex flex-col ml-3 pl-2 border-l border-zinc-850/60 mt-1 gap-1">
+                  @for (req of col.requests; track req.id) {
+                    <div 
+                      (click)="wsService.loadRequest(req)"
+                      class="flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-zinc-850 text-[11px] text-zinc-400 hover:text-white cursor-pointer transition-colors group">
+                      <span [class]="getMethodBadgeClass(req.method)" class="text-[8px] px-1 py-0.5 rounded font-mono font-bold uppercase shrink-0">
+                        {{ req.method }}
+                      </span>
+                      <span class="truncate flex-1">{{ req.name }}</span>
+                    </div>
+                  }
+                  @if (col.requests.length === 0) {
+                    <div class="text-[10px] text-zinc-600 py-1.5 pl-2 italic">A mappa üres.</div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- History Section -->
+      <div class="flex-1 flex flex-col min-h-0">
+        <div class="flex items-center justify-between px-4 py-3 bg-zinc-950/20 shrink-0 select-none">
+          <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Előzmények (History)</span>
+          @if (historyService.history().length > 0) {
+            <button 
+              (click)="historyService.clearHistory()"
+              class="text-[10px] font-semibold text-zinc-500 hover:text-red-400 transition-colors">
+              Mind töröl
+            </button>
+          }
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-3 flex flex-col gap-1.5">
+          @for (entry of historyService.history(); track entry.id) {
+            <div 
+              (click)="wsService.loadRequest(entry.request)"
+              class="group relative flex items-center justify-between gap-2 p-2 rounded bg-zinc-950/30 hover:bg-zinc-850 cursor-pointer border border-zinc-850/40 hover:border-zinc-800 transition-all">
+              
+              <div class="flex flex-col gap-1 min-w-0 pr-4 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span [class]="getMethodBadgeClass(entry.request.method)" class="text-[8px] px-1 py-0.5 rounded font-mono font-bold uppercase shrink-0">
+                    {{ entry.request.method }}
+                  </span>
+                  <span class="text-[11px] font-medium text-zinc-300 truncate">{{ entry.request.name || 'Névtelen kérés' }}</span>
+                </div>
+                <span class="text-[9px] font-mono text-zinc-500 truncate">{{ entry.request.url }}</span>
+              </div>
+
+              <!-- Quick info & Delete -->
+              <div class="flex flex-col items-end shrink-0">
+                <span [class]="getStatusClass(entry.response.status)" class="text-[10px] font-mono">{{ entry.response.status }}</span>
+                <span class="text-[8px] text-zinc-500 font-mono mt-0.5">{{ formatTime(entry.timestamp) }}</span>
+                
+                <button 
+                  (click)="historyService.deleteHistoryEntry(entry.id); $event.stopPropagation()"
+                  class="absolute right-1 top-1.5 opacity-0 group-hover:opacity-100 hover:bg-zinc-850 text-zinc-500 hover:text-red-400 p-0.5 rounded transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          }
+          @if (historyService.history().length === 0) {
+            <div class="text-center py-8 text-zinc-650 text-xs italic">Nincsenek korábbi kérések.</div>
+          }
+        </div>
+      </div>
+      
+    </aside>
+
+    <!-- MAIN WORKSPACE CONTAINER -->
+    <main class="flex-1 flex flex-col overflow-hidden bg-zinc-950">
+      
+      @if (activeView() === 'runner') {
+        <!-- REQUEST RUNNER LAYOUT -->
+        <app-request-tabs class="shrink-0"></app-request-tabs>
+        
+        <!-- Editor & Response View Columns -->
+        <div class="flex-1 flex flex-col lg:flex-row gap-5 p-5 overflow-y-auto min-h-0">
+          <div class="flex-1 flex flex-col min-w-0">
+            <app-request-editor></app-request-editor>
+          </div>
+          <div class="flex-1 flex flex-col min-w-0">
+            <app-response-viewer></app-response-viewer>
+          </div>
+        </div>
+      } @else {
+        <!-- WORKFLOW RUNNER LAYOUT -->
+        <div class="flex-1 flex p-5 overflow-hidden">
+          <app-workflow-runner></app-workflow-runner>
+        </div>
+      }
+
+    </main>
+
+  </div>
+
+  <!-- ENVIRONMENT MANAGER MODAL OVERLAY -->
+  @if (showEnvManager()) {
+    <app-environment-manager (close)="showEnvManager.set(false)"></app-environment-manager>
+  }
+
+</div>
